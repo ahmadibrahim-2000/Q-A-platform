@@ -1,0 +1,35 @@
+variables:
+  # Default configuration directory
+  MAVEN_CFG_DIR: ".m2"
+  # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
+  # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
+  MAVEN_OPTS: >-
+    -Dhttps.protocols=TLSv1.2
+    -Dmaven.repo.local=${MAVEN_CFG_DIR}/repository
+    -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN
+    -Dorg.slf4j.simpleLogger.showDateTime=true
+    -Djava.awt.headless=true
+
+stages:
+  - build
+  - acceptance
+
+compile:
+  image: maven:3.8.6-openjdk-18
+  stage: build
+  script:
+    - mvn clean package ${MAVEN_OPTS}
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-maven"
+    paths:
+      - ${MAVEN_CFG_DIR}/repository
+
+functional-test:
+  image: 'mchauvin/maven-selenium:0.1.0'
+  stage: acceptance
+  script:
+    - mvn clean verify -Dwebdriver.chrome.driver=/chromedriver -Dchrome.headless=true ${MAVEN_OPTS}
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-maven"
+    paths:
+      - ${MAVEN_CFG_DIR}/repository
