@@ -45,7 +45,7 @@ class AskQuestionTest {
     }
 
     @Test
-    void askGet_shouldPopulateModel() {
+    void askGetShouldPopulateModel() {
         List<Category> categories = Arrays.asList(new Category("spring"), new Category("java"));
         when(categoryRepository.findAll()).thenReturn(categories);
 
