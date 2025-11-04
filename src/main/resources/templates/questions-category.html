@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Questions by Category</title>
+</head>
+<body>
+    <h1 th:text="'Questions in category [' + ${category.id} + ']'"></h1>
+    
+    <div th:if="${questions.empty}">
+        <p>Oops, there are no questions yet!</p>
+    </div>
+    
+    <div th:each="question : ${questions}">
+        <h3 th:text="${question.title}">Question Title</h3>
+        <p th:text="${question.content}">Question content</p>
+    </div>
+</body>
+</html>

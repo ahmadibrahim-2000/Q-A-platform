@@ -56,14 +56,32 @@ public class WebAppController {
         model.addAttribute("question", question);
         return "redirect:/questions/" + question.getId();
     }
-
     @GetMapping(value = "/questions/{id}")
     public String question(final ModelMap model, @PathVariable int id) {
-        Question q = questionRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Question q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("question", q);
         return "question";
     }
-
+    @GetMapping("/questions/")
+    public String listQuestions(ModelMap model) {
+        model.addAttribute("questions", questionRepository.findAll());
+        return "questions";
+    }
+    @GetMapping("/questions/category/{id}")
+    public String listQuestionsByCategory(@PathVariable String id, ModelMap model) {
+        Category category = categoryRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("category", category);
+        model.addAttribute("questions", questionRepository.findByCategory(category));
+        return "questions-category";
+    }
+   @GetMapping("/questions/author/{author}")
+    public String listQuestionsByAuthor(@PathVariable String author, ModelMap model) {
+    userRepository.findByUsername(author).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    model.addAttribute("author", author);
+    model.addAttribute("questions", questionRepository.findByAuthor(author));
+    return "questions-author";
 }
+   
+}
+
 
