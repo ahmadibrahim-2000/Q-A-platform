@@ -28,7 +28,7 @@ public class WebAppController {
     private UserRepository userRepository;
     private final AnswerRepository answerRepository;
 
-    public WebAppController(CategoryRepository categoryRepository, QuestionRepository questionRepository, UserRepository userRepository,AnswerRepository answerRepository) {
+    public WebAppController(CategoryRepository categoryRepository, QuestionRepository questionRepository, UserRepository userRepository, AnswerRepository answerRepository) {
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
         this.userRepository = userRepository;
@@ -61,19 +61,43 @@ public class WebAppController {
         model.addAttribute("question", question);
         return "redirect:/questions/" + question.getId();
     }
+
     @GetMapping(value = "/questions/{id}")
-    public String question(final ModelMap model, @PathVariable int id) {
+    public String question(final ModelMap model, @PathVariable int id, Principal principal) {
         Question q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("question", q);
-        model.addAttribute("answers", answerRepository.findByQuestionOrderByCreatedAtAsc(q));
-        model.addAttribute("answerForm", new AnswerForm());;
+        var answers = answerRepository.findByQuestionOrderByCreatedAtAsc(q);
+        model.addAttribute("answers", answers);
+        model.addAttribute("resolved", answers.stream().anyMatch(Answer::isResolving));
+        model.addAttribute("isOwner", principal != null && q.getAuthor() != null && q.getAuthor().equals(principal.getName()));
+        model.addAttribute("answerForm", new AnswerForm());
         return "question";
     }
+
+    @PostMapping("/questions/{qid}/answers/{aid}/resolve")
+    public String resolveAnswer(@PathVariable int qid, @PathVariable int aid, Principal principal) {
+        var q = questionRepository.findById(qid).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (principal == null || q.getAuthor() == null || !q.getAuthor().equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        var a = answerRepository.findById(aid).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (a.getQuestion() == null || a.getQuestion().getId() != qid) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        var list = answerRepository.findByQuestionOrderByCreatedAtAsc(q);
+        for (var other : list) {
+            other.setResolving(other.getId() == a.getId());
+        }
+        answerRepository.saveAll(list);
+        return "redirect:/questions/" + qid;
+    }
+
     @GetMapping("/questions/")
     public String listQuestions(ModelMap model) {
         model.addAttribute("questions", questionRepository.findAll());
         return "questions";
     }
+
     @GetMapping("/questions/category/{id}")
     public String listQuestionsByCategory(@PathVariable String id, ModelMap model) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -81,24 +105,26 @@ public class WebAppController {
         model.addAttribute("questions", questionRepository.findByCategory(category));
         return "questions-category";
     }
-   @GetMapping("/questions/author/{author}")
+
+    @GetMapping("/questions/author/{author}")
     public String listQuestionsByAuthor(@PathVariable String author, ModelMap model) {
-    userRepository.findByUsername(author).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    model.addAttribute("author", author);
-    model.addAttribute("questions", questionRepository.findByAuthor(author));
-    return "questions-author";
-}
-@PostMapping("/questions/{id}/answer")
-public String postAnswer(@PathVariable int id, @ModelAttribute("answerForm") AnswerForm form,Principal principal) {
-    var q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    var a = new Answer();
-    a.setQuestion(q);
-    a.setAuthor(principal.getName());
-    a.setContent(form.getContent());
-    a.setCreatedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
-    answerRepository.save(a);
-    return "redirect:/questions/" + id;
-}
+        userRepository.findByUsername(author).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        model.addAttribute("author", author);
+        model.addAttribute("questions", questionRepository.findByAuthor(author));
+        return "questions-author";
+    }
+
+    @PostMapping("/questions/{id}/answer")
+    public String postAnswer(@PathVariable int id, @ModelAttribute("answerForm") AnswerForm form, Principal principal) {
+        var q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var a = new Answer();
+        a.setQuestion(q);
+        a.setAuthor(principal.getName());
+        a.setContent(form.getContent());
+        a.setCreatedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        answerRepository.save(a);
+        return "redirect:/questions/" + id;
+    }
 }
 
 
