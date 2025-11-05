@@ -5,6 +5,7 @@ import javax.persistence.*;
 @Entity
 @DiscriminatorValue("Answer")
 public class Answer extends Message {
+    private boolean resolving = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "question_id", nullable = true)
@@ -15,4 +16,11 @@ public class Answer extends Message {
     public void setQuestion(Question question) { 
         this.question = question;
         }
+    public boolean isResolving() {
+        return resolving;
+          }
+  public void setResolving(boolean resolving) {
+               this.resolving = resolving;
+          }
+
 }
