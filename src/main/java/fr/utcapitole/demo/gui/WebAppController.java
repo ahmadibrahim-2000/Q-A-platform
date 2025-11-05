@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import fr.utcapitole.demo.entities.Answer;
+import fr.utcapitole.demo.repositories.AnswerRepository;
+import fr.utcapitole.demo.gui.dto.AnswerForm;
 
 import java.security.Principal;
 import java.time.OffsetDateTime;
@@ -23,11 +26,13 @@ public class WebAppController {
     private final CategoryRepository categoryRepository;
     private QuestionRepository questionRepository;
     private UserRepository userRepository;
+    private final AnswerRepository answerRepository;
 
-    public WebAppController(CategoryRepository categoryRepository, QuestionRepository questionRepository, UserRepository userRepository) {
+    public WebAppController(CategoryRepository categoryRepository, QuestionRepository questionRepository, UserRepository userRepository,AnswerRepository answerRepository) {
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
         this.userRepository = userRepository;
+        this.answerRepository = answerRepository;
     }
 
     @GetMapping(value = "/")
@@ -60,6 +65,8 @@ public class WebAppController {
     public String question(final ModelMap model, @PathVariable int id) {
         Question q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("question", q);
+        model.addAttribute("answers", answerRepository.findByQuestionOrderByCreatedAtAsc(q));
+        model.addAttribute("answerForm", new AnswerForm());;
         return "question";
     }
     @GetMapping("/questions/")
@@ -81,7 +88,17 @@ public class WebAppController {
     model.addAttribute("questions", questionRepository.findByAuthor(author));
     return "questions-author";
 }
-   
+@PostMapping("/questions/{id}/answer")
+public String postAnswer(@PathVariable int id, @ModelAttribute("answerForm") AnswerForm form,Principal principal) {
+    var q = questionRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    var a = new Answer();
+    a.setQuestion(q);
+    a.setAuthor(principal.getName());
+    a.setContent(form.getContent());
+    a.setCreatedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+    answerRepository.save(a);
+    return "redirect:/questions/" + id;
+}
 }
 
 

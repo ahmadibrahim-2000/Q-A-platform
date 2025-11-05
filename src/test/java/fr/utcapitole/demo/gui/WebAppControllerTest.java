@@ -1,8 +1,11 @@
 package fr.utcapitole.demo.gui;
 
+import fr.utcapitole.demo.entities.Answer;
 import fr.utcapitole.demo.entities.Category;
 import fr.utcapitole.demo.entities.Message;
 import fr.utcapitole.demo.entities.Question;
+import fr.utcapitole.demo.gui.dto.AnswerForm;
+import fr.utcapitole.demo.repositories.AnswerRepository;
 import fr.utcapitole.demo.repositories.CategoryRepository;
 import fr.utcapitole.demo.repositories.QuestionRepository;
 import fr.utcapitole.demo.repositories.UserRepository;
@@ -21,12 +24,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class AskQuestionTest {
+class WebAppControllerTest {
 
     @Mock
     CategoryRepository categoryRepository;
@@ -37,13 +41,20 @@ class AskQuestionTest {
     @Mock
     UserRepository userRepository;
 
+    @Mock
+    AnswerRepository answerRepository;
+
+    @Mock
+    private Principal principal;
+
+    
     private WebAppController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new WebAppController(categoryRepository, questionRepository, userRepository);
+        controller = new WebAppController(categoryRepository, questionRepository, userRepository, answerRepository);
     }
-
+    // Tests for "New question" feature
     @Test
     void askGetShouldPopulateModel() {
         List<Category> categories = Arrays.asList(new Category("spring"), new Category("java"));
@@ -145,5 +156,82 @@ class AskQuestionTest {
         assertEquals("home", view);
         assertSame(categories, model.get("categories"));
         verify(categoryRepository).findAll();
+    }
+
+
+     @Test
+    void  listQuestionsShouldPopulateModelWithAllQuestions() {
+        List<Question> questions = Arrays.asList(new Question(), new Question());
+        when(questionRepository.findAll()).thenReturn(questions);
+
+        ModelMap model = new ModelMap();
+        String view = controller.listQuestions(model);
+
+        assertEquals("questions", view);
+        assertSame(questions, model.get("questions"));
+        verify(questionRepository).findAll();
+    }
+
+        @Test
+    void listQuestionsByCategoryShouldFilterTheQuestions() {
+        Category category = new Category("spring");
+        List<Question> questions = Arrays.asList(new Question());
+        when(categoryRepository.findById("spring")).thenReturn(Optional.of(category));
+        when(questionRepository.findByCategory(category)).thenReturn(questions);
+
+        ModelMap model = new ModelMap();
+        String view = controller.listQuestionsByCategory("spring", model);
+
+        assertEquals("questions-category", view);
+        assertSame(category, model.get("category"));
+        assertSame(questions, model.get("questions"));
+        verify(categoryRepository).findById("spring");
+        verify(questionRepository).findByCategory(category);
+    }
+
+     @Test
+    void listQuestionsByAuthorShouldFilterTheQuestions() {
+        List<Question> questions = Arrays.asList(new Question());
+        when(userRepository.findByUsername("john_doe")).thenReturn(Optional.of(mock(fr.utcapitole.demo.entities.User.class)));
+        when(questionRepository.findByAuthor("john_doe")).thenReturn(questions);
+
+        ModelMap model = new ModelMap();
+        String view = controller.listQuestionsByAuthor("john_doe", model);
+
+        assertEquals("questions-author", view);
+        assertEquals("john_doe", model.get("author"));
+        assertSame(questions, model.get("questions"));
+        verify(userRepository).findByUsername("john_doe");
+        verify(questionRepository).findByAuthor("john_doe");
+    }
+
+      @Test
+    void listQuestionsByCategoryNotFoundShouldThrow404() {
+        when(categoryRepository.findById("unknown")).thenReturn(Optional.empty());
+
+        ModelMap model = new ModelMap();
+        assertThrows(ResponseStatusException.class, () -> controller.listQuestionsByCategory("unknown", model));
+    }
+
+    // Test for "Answer question" feature
+      @Test
+    void userAnswersExistingQuestion() {
+        // Given
+        Question question = new Question();
+        question.setId(1);
+        question.setTitle("What is Spring?");
+        when(questionRepository.findById(1)).thenReturn(Optional.of(question));
+        when(principal.getName()).thenReturn("pierre");
+
+        AnswerForm form = new AnswerForm();
+        form.setContent("I don't know");
+
+        // When
+        String result = controller.postAnswer(1, form, principal);
+
+        // Then
+        assertThat(result).isEqualTo("redirect:/questions/1");
+        verify(answerRepository).save(any(Answer.class));
+        verify(questionRepository).findById(1);
     }
 }
