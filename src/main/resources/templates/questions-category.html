@@ -11,7 +11,7 @@
     </div>
     
     <div th:each="question : ${questions}">
-        <h3 th:text="${question.title}">Question Title</h3>
+        <h3><a th:href="@{|/questions/${question.id}|}" th:text="${question.title}">Question Title</a></h3>
         <p th:text="${question.content}">Question content</p>
     </div>
 </body>

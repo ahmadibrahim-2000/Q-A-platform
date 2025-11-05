@@ -1,19 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"   xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
 <head>
+    <meta charset="UTF-8">
     <title>All Questions</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
 </head>
 <body>
     <div th:replace="components/navbar :: header"></div>
-    <h1>All questions</h1>
-    
-    <div th:if="${questions.empty}">
-        <p>Oops, there are no questions yet!</p>
-    </div>
-    
-    <div th:each="question : ${questions}">
-        <h3 th:text="${question.title}">Question Title</h3>
-        <p th:text="${question.content}">Question content</p>
-    </div>
+
+    <main>
+        <h1>All questions</h1>
+
+        <div th:if="${questions.empty}" class="empty-state">
+            <p>Oops, there are no questions yet!</p>
+        </div>
+
+        <section th:if="${!questions.empty}" class="question-list">
+            <div th:each="question : ${questions}" class="card question-item">
+                <h3><a th:href="@{|/questions/${question.id}|}" th:text="${question.title}">Question Title</a></h3>
+                <p th:text="${question.content}">Question content</p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
+
+<section class="filters">
+  <div class="filters-row">
+    <input type="text" id="filter-category" placeholder="Category id (e.g., spring)">
+    <input type="text" id="filter-author" placeholder="Author (e.g., john_doe)">
+    <button type="button" id="filter-apply">Filter</button>
+    <button type="button" id="filter-clear">Clear</button>
+  </div>
+  <p class="hint">Use category or author to filter</p>
+</section>
+
+<script>
+(function () {
+  var apply = document.getElementById('filter-apply');
+  var clear = document.getElementById('filter-clear');
+  function val(id){ var el=document.getElementById(id); return (el && el.value || '').trim(); }
+
+  if (apply) apply.addEventListener('click', function () {
+    var c = val('filter-category');
+    var a = val('filter-author');
+    if (c) { window.location.href = '/questions/category/' + encodeURIComponent(c); return; }
+    if (a) { window.location.href = '/questions/author/' + encodeURIComponent(a); return; }
+    window.location.href = '/questions/';
+  });
+
+  if (clear) clear.addEventListener('click', function () {
+    var cat = document.getElementById('filter-category');
+    if (cat) cat.value = '';
+    var aut = document.getElementById('filter-author');
+    if (aut) aut.value = '';
+    window.location.href = '/questions/';
+  });
+})();
+</script>

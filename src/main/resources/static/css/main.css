@@ -1,4 +1,4 @@
-/* Layout */
+/* Layout  */
 :root {
   --space-1: 4px;
   --space-2: 8px;
@@ -39,16 +39,18 @@ nav a:hover { text-decoration: underline; }
 button { padding: 4px 8px; }
 
 
-nav > a { order: 1; }                 
-nav > span { order: 2; margin-left: auto; }  
-nav > form[method="post"] { order: 3; }      
-nav .spacer { display: none; }          
+nav > a { order: 1; }                    
+nav > span { order: 2; margin-left: auto; } 
+nav > form[method="post"] { order: 3; }     
+nav .spacer { display: none; }              
 
-/* Headings */
+/* Headings and text */
 h1 { margin: 0 0 var(--space-2); font-size: 1.75rem; }
 h2 { margin: var(--space-3) 0 var(--space-2); font-size: 1.25rem; }
+h3 { margin: var(--space-3) 0 var(--space-1); font-size: 1.1rem; }
+p  { margin: 0 0 var(--space-2); }
 
-p { margin: 0 0 var(--space-2); }
+/* Lists and separators */
 ul { padding-left: 18px; margin: 0 0 var(--space-2); }
 li { margin: 4px 0; }
 hr { border: none; border-top: 1px solid var(--border); margin: var(--space-3) 0; }
@@ -63,6 +65,7 @@ input[type="text"], select, textarea {
 }
 textarea { min-height: 120px; }
 
+/* Ask page  */
 .card {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -79,3 +82,41 @@ textarea { min-height: 120px; }
 .form-actions {
   margin-top: var(--space-3);
 }
+
+/* Ask page ) */
+form[action="/questions/ask"] {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  max-width: 800px;
+}
+form[action="/questions/ask"] > div {
+  display: flex;
+  flex-direction: column;
+}
+form[action="/questions/ask"] label {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+form[action="/questions/ask"] input[type="text"],
+form[action="/questions/ask"] select,
+form[action="/questions/ask"] textarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  box-sizing: border-box;
+}
+form[action="/questions/ask"] textarea { min-height: 120px; }
+form[action="/questions/ask"] input[type="submit"] {
+  width: auto;
+  padding: 6px 12px;
+}
+
+
+
+.filters { margin: var(--space-2) 0 var(--space-3); }
+.filters-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.filters .hint { color: var(--muted); margin-top: var(--space-1); }
