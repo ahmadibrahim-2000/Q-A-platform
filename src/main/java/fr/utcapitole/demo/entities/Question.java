@@ -24,4 +24,8 @@ public class Question extends Message {
     public void setCategory(Category category) {
         this.category = category;
     }
+
+    public void setId(int i) {
+        i=this.getId();
+    }
 }
