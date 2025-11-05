@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${question.title}">Question</title>
-    <link th:href="@{/css/main.css}" rel="stylesheet"/>
 </head>
 <body>
 <h1 th:text="${question.title}">Question title</h1>
@@ -25,8 +24,8 @@
 
 <form th:action="@{|/questions/${question.id}/answer|}" method="post">
   <p>
-    <label for="answer">Your Answer</label>
-    <textarea id="answer" name="content"></textarea>
+    <label for="content">Your Answer</label>
+    <textarea id="content" name="content"></textarea>
   </p>
   <p><input type="submit" value="Submit"></p>
 </form>
