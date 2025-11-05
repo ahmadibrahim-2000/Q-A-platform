@@ -14,6 +14,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.server.ResponseStatusException;
+import fr.utcapitole.demo.repositories.AnswerRepository;
+
 
 import java.lang.reflect.Field;
 import java.security.Principal;
@@ -36,12 +38,14 @@ class AskQuestionTest {
 
     @Mock
     UserRepository userRepository;
+    @Mock
+    AnswerRepository answerRepository;
 
     private WebAppController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new WebAppController(categoryRepository, questionRepository, userRepository);
+        controller = new WebAppController(categoryRepository, questionRepository, userRepository, answerRepository);
     }
 
     @Test

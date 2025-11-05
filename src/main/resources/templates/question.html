@@ -7,10 +7,29 @@
 </head>
 <body>
 <h1 th:text="${question.title}">Question title</h1>
+<a href="/questions/">All questions</a>
 <p th:text="${question.content}">Question content</p>
 <p>Category: <span th:text="${question.category != null ? question.category.id : 'Other'}">Category</span></p>
 <p>Author: <span th:text="${question.author}">author</span></p>
 <p>Posted at: <span th:text="${question.createdAt}">createdAt</span></p>
+<hr/>
+<h2>Answers</h2>
+<div th:if="${#lists.isEmpty(answers)}">
+    <p>No answers yet</p>
+</div>
+<ul th:if="${!#lists.isEmpty(answers)}">
+    <li th:each="a : ${answers}" th:text="${a.content}">An answer</li>
+</ul>
+<hr/>
+<h3>Write an answer</h3>
 
+<form th:action="@{|/questions/${question.id}/answer|}" method="post">
+  <p>
+    <label for="answer">Your Answer</label>
+    <textarea id="answer" name="content"></textarea>
+  </p>
+  <p><input type="submit" value="Submit"></p>
+</form>
+<hr>
 </body>
 </html>
