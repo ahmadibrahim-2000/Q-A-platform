@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
 <head>
     <meta charset="UTF-8">
     <title th:text="${question.title}">Question</title>
 </head>
 <body>
+<div th:replace="components/navbar :: header"></div>
 <h1 th:text="${question.title}">Question title</h1>
 <span th:if="${resolved}">Resolved</span>
 <a href="/questions/">All questions</a>

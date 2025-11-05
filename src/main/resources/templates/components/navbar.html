@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
+<body>
+<header th:fragment="header">
+    <nav>
+        <span sec:authorize="isAuthenticated()">
+            Signed in as <span th:text="${#authentication.name}"></span>
+        </span>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit">Log out</button>
+        </form>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Log in</a>
+    </nav>
+</header>
+</body>
+</html>

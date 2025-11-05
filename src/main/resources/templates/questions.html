@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"   xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
 <head>
     <title>All Questions</title>
 </head>
 <body>
+    <div th:replace="components/navbar :: header"></div>
     <h1>All questions</h1>
     
     <div th:if="${questions.empty}">
