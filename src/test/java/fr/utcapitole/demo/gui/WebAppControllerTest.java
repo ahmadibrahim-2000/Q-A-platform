@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import java.lang.reflect.Field;
+
 @ExtendWith(MockitoExtension.class)
 class WebAppControllerTest {
 
@@ -47,13 +49,14 @@ class WebAppControllerTest {
     @Mock
     private Principal principal;
 
-    
+
     private WebAppController controller;
 
     @BeforeEach
     void setUp() {
         controller = new WebAppController(categoryRepository, questionRepository, userRepository, answerRepository);
     }
+
     // Tests for "New question" feature
     @Test
     void askGetShouldPopulateModel() {
@@ -132,7 +135,7 @@ class WebAppControllerTest {
         when(questionRepository.findById(5)).thenReturn(Optional.of(q));
 
         ModelMap model = new ModelMap();
-        String view = controller.question(model, 5);
+        String view = controller.question(model, 5, null);
 
         assertEquals("question", view);
         assertSame(q, model.get("question"));
@@ -142,8 +145,9 @@ class WebAppControllerTest {
     void questionNotFoundShouldThrow404() {
         when(questionRepository.findById(99)).thenReturn(Optional.empty());
         ModelMap model = new ModelMap();
-        assertThrows(ResponseStatusException.class, () -> controller.question(model, 99));
+        assertThrows(ResponseStatusException.class, () -> controller.question(model, 99, null));
     }
+
 
     @Test
     void homeShouldAddCategoriesToModel() {
@@ -159,8 +163,8 @@ class WebAppControllerTest {
     }
 
 
-     @Test
-    void  listQuestionsShouldPopulateModelWithAllQuestions() {
+    @Test
+    void listQuestionsShouldPopulateModelWithAllQuestions() {
         List<Question> questions = Arrays.asList(new Question(), new Question());
         when(questionRepository.findAll()).thenReturn(questions);
 
@@ -172,7 +176,7 @@ class WebAppControllerTest {
         verify(questionRepository).findAll();
     }
 
-        @Test
+    @Test
     void listQuestionsByCategoryShouldFilterTheQuestions() {
         Category category = new Category("spring");
         List<Question> questions = Arrays.asList(new Question());
@@ -189,7 +193,7 @@ class WebAppControllerTest {
         verify(questionRepository).findByCategory(category);
     }
 
-     @Test
+    @Test
     void listQuestionsByAuthorShouldFilterTheQuestions() {
         List<Question> questions = Arrays.asList(new Question());
         when(userRepository.findByUsername("john_doe")).thenReturn(Optional.of(mock(fr.utcapitole.demo.entities.User.class)));
@@ -205,7 +209,7 @@ class WebAppControllerTest {
         verify(questionRepository).findByAuthor("john_doe");
     }
 
-      @Test
+    @Test
     void listQuestionsByCategoryNotFoundShouldThrow404() {
         when(categoryRepository.findById("unknown")).thenReturn(Optional.empty());
 
@@ -214,7 +218,7 @@ class WebAppControllerTest {
     }
 
     // Test for "Answer question" feature
-      @Test
+    @Test
     void userAnswersExistingQuestion() {
         // Given
         Question question = new Question();
@@ -234,4 +238,115 @@ class WebAppControllerTest {
         verify(answerRepository).save(any(Answer.class));
         verify(questionRepository).findById(1);
     }
+
+    @Test
+    void AuthorResolveAnswer() throws Exception {
+        Question q = new Question();
+        setId(q, 1);
+        q.setAuthor("john_doe");
+
+        Answer a1 = new Answer();
+        setId(a1, 10);
+        a1.setQuestion(q);
+        a1.setResolving(false);
+
+        Answer a2 = new Answer();
+        setId(a2, 11);
+        a2.setQuestion(q);
+        a2.setResolving(false);
+
+        when(questionRepository.findById(1)).thenReturn(java.util.Optional.of(q));
+        when(answerRepository.findById(10)).thenReturn(java.util.Optional.of(a1));
+        when(answerRepository.findByQuestionOrderByCreatedAtAsc(q)).thenReturn(java.util.List.of(a1, a2));
+
+        java.security.Principal principal = mock(java.security.Principal.class);
+        when(principal.getName()).thenReturn("john_doe");
+
+        // When
+        String result = controller.resolveAnswer(1, 10, principal);
+
+        // Then
+        assertThat(result).isEqualTo("redirect:/questions/1");
+        ArgumentCaptor<java.util.List<Answer>> captor = ArgumentCaptor.forClass(java.util.List.class);
+        verify(answerRepository).saveAll(captor.capture());
+        java.util.List<Answer> saved = captor.getValue();
+        org.assertj.core.api.Assertions.assertThat(saved.stream().filter(Answer::isResolving).count()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(saved.stream().filter(Answer::isResolving).findFirst().get().getId()).isEqualTo(10);
+    }
+
+    @Test
+    void resolveAnswer_should400_whenAnswerHasNoQuestion() throws Exception {
+        // Given
+        var q = new Question();
+        setId(q, 1);
+        q.setAuthor("john_doe");
+
+        var a = new Answer();
+        setId(a, 10);
+        a.setQuestion(null); // triggers a.getQuestion() == null
+
+        when(questionRepository.findById(1)).thenReturn(Optional.of(q));
+        when(answerRepository.findById(10)).thenReturn(Optional.of(a));
+
+        Principal principal = mock(Principal.class);
+        when(principal.getName()).thenReturn("john_doe");
+
+        // When / Then
+        assertThrows(ResponseStatusException.class, () -> controller.resolveAnswer(1, 10, principal));
+        verify(answerRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void resolveAnswer_should400_whenAnswerQuestionIdDoesNotMatch() throws Exception {
+        // Given
+        var q = new Question();
+        setId(q, 1);
+        q.setAuthor("john_doe");
+
+        var otherQ = new Question();
+        setId(otherQ, 999); // different id than qid
+
+        var a = new Answer();
+        setId(a, 11);
+        a.setQuestion(otherQ); // triggers a.getQuestion().getId() != qid
+
+        when(questionRepository.findById(1)).thenReturn(Optional.of(q));
+        when(answerRepository.findById(11)).thenReturn(Optional.of(a));
+
+        Principal principal = mock(Principal.class);
+        when(principal.getName()).thenReturn("john_doe");
+
+        // When / Then
+        assertThrows(ResponseStatusException.class, () -> controller.resolveAnswer(1, 11, principal));
+        verify(answerRepository, never()).saveAll(any());
+    }
+    @Test
+    void resolveAnswer_should403_whenPrincipalIsNull() throws Exception {
+        // Given
+        var q = new Question();
+        setId(q, 1);
+        q.setAuthor("john_doe");
+
+        when(questionRepository.findById(1)).thenReturn(Optional.of(q));
+
+        // When / Then
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> controller.resolveAnswer(1, 10, /* principal */ null)
+        );
+
+
+
+        verify(answerRepository, never()).saveAll(any());
+        verify(answerRepository, never()).findById(anyInt()); // not reached
+    }
+
+
+    private void setId(Object entity, int id) throws Exception {
+        Field idField = entity.getClass().getSuperclass().getDeclaredField("id");
+        idField.setAccessible(true);
+        idField.set(entity, id);
+    }
+
+
 }
