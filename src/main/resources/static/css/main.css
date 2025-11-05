@@ -1,4 +1,65 @@
-body {
-    max-width: 700px;
-    margin: auto;
+/* Layout */
+:root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
 }
+body {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--space-4);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    color: #222;
+    background: #fff;
+}
+
+/* Navbar */
+nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid #eee;
+    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+}
+nav a {
+    color: #0a58ca;
+    text-decoration: none;
+    padding: 2px 4px;
+}
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Place auth items at far right visually without changing DOM order */
+nav > a { order: 1; }
+nav > span { order: 2; margin-left: auto; }
+nav > form[method="post"] { order: 3; }
+nav .spacer { display: none; }
+
+button {
+    padding: 4px 8px;
+}
+
+/* Headings */
+h1 { margin: 0 0 var(--space-2); font-size: 1.75rem; }
+h2 { margin: var(--space-3) 0 var(--space-2); font-size: 1.25rem; }
+
+/* Lists */
+ul { padding-left: 18px; }
+li { margin: 4px 0; }
+
+/* Forms */
+label { display: inline-block; margin: var(--space-2) 0 var(--space-1); }
+input[type="text"], select, textarea {
+    width: 100%;
+    max-width: 100%;
+    padding: 6px;
+    box-sizing: border-box;
+}
+textarea { min-height: 120px; }
+
+.container { max-width: 800px; margin: 0 auto; }

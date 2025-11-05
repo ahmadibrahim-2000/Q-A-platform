@@ -4,13 +4,18 @@
 <body>
 <header th:fragment="header">
     <nav>
-        <span sec:authorize="isAuthenticated()">
+        <span >
             Signed in as <span th:text="${#authentication.name}"></span>
         </span>
-        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline">
+        <form  th:action="@{/logout}" method="post" style="display:inline">
             <button type="submit">Log out</button>
         </form>
-        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Log in</a>
+
+        <span class="spacer"></span>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/questions/}">All Questions</a>
+        <a  th:href="@{/questions/ask}">Ask</a>
+        <a  th:href="@{/questions/author/{a}(a=${#authentication.name})}">My Questions</a>
     </nav>
 </header>
 </body>
