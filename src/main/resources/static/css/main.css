@@ -39,10 +39,10 @@ nav a:hover { text-decoration: underline; }
 button { padding: 4px 8px; }
 
 
-nav > a { order: 1; }                    
-nav > span { order: 2; margin-left: auto; } 
-nav > form[method="post"] { order: 3; }     
-nav .spacer { display: none; }              
+nav > a { order: 1; }
+nav > span { order: 2; margin-left: auto; }
+nav > form[method="post"] { order: 3; }
+nav .spacer { display: none; }
 
 /* Headings and text */
 h1 { margin: 0 0 var(--space-2); font-size: 1.75rem; }
@@ -120,3 +120,88 @@ form[action="/questions/ask"] input[type="submit"] {
 .filters { margin: var(--space-2) 0 var(--space-3); }
 .filters-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .filters .hint { color: var(--muted); margin-top: var(--space-1); }
+
+/* --- Leaderboard (improved spacing & alignment) --- */
+.card.leaderboard {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: var(--space-4);
+  background: #fafafa;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  margin: var(--space-4) 0;
+}
+
+.leaderboard h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.3rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-2);
+}
+
+.leaderboard-header {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-2);
+}
+
+.name-header {
+  text-align: left;
+  padding-left: 36px; /* aligns with rank column */
+}
+
+.score-header {
+  text-align: right;
+  padding-right: 6px;
+}
+
+.leaderboard ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.leaderboard li {
+  display: grid;
+  grid-template-columns: 28px 1fr 100px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.leaderboard li:last-child {
+  border-bottom: none;
+}
+
+.leaderboard .rank {
+  text-align: right;
+  font-weight: 600;
+  color: #495057;
+}
+
+.leaderboard .name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 500;
+}
+
+.leaderboard .medal {
+  font-size: 1rem;
+}
+
+.leaderboard .score {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-level {
+  margin-left: var(--space-1);
+  color: var(--muted);
+  font-size: 0.9rem;
+}

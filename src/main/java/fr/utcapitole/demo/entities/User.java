@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.persistence.Transient;
 
 @Entity
 @Table(name = "user_details")
@@ -100,4 +101,10 @@ public class User implements UserDetails {
     public int getScore() { return score; }
     public void setScore(int score) { this.score = score; }
     public void addScore(int delta) { this.score += delta; }
+    @Transient
+    public int getLevel() {
+        int s = Math.max(0, this.score);
+        int level = (s / 20) + 1;
+        return Math.min(level, 6);
+    }
 }
