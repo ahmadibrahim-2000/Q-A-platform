@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
 <head>
     <meta charset="UTF-8">
     <title>Q&A</title>
     <link th:href="@{/css/main.css}" rel="stylesheet"/>
 </head>
 <body>
-
-<h1><span th:text="${@welcomeFormatter.welcomeMessage(#authentication.principal)}"></span></h1>
-
+<div th:replace="components/navbar :: header"></div>
+  <h1>Welcome to Q&A</h1>
 <a href="/questions/ask">Ask question</a>
 <h2>Trending categories</h2>
 <ul th:each="category: ${categories}">

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
 <head>
     <meta charset="UTF-8">
     <title th:text="${question.title}">Question</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
 </head>
 <body>
+<div th:replace="components/navbar :: header"></div>
 <h1 th:text="${question.title}">Question title</h1>
 <span th:if="${resolved}">Resolved</span>
-<a href="/questions/">All questions</a>
 <p th:text="${question.content}">Question content</p>
 <p>Category: <span th:text="${question.category != null ? question.category.id : 'Other'}">Category</span></p>
 <p>Author: <span th:text="${question.author}">author</span></p>
