@@ -5,6 +5,7 @@ import fr.utcapitole.demo.entities.Question;
 import fr.utcapitole.demo.repositories.CategoryRepository;
 import fr.utcapitole.demo.repositories.QuestionRepository;
 import fr.utcapitole.demo.repositories.UserRepository;
+import fr.utcapitole.demo.service.ScoreService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,20 +25,28 @@ import java.time.ZoneOffset;
 @Controller
 public class WebAppController {
     private final CategoryRepository categoryRepository;
-    private QuestionRepository questionRepository;
-    private UserRepository userRepository;
+    private final QuestionRepository questionRepository;
+    private final UserRepository userRepository;
     private final AnswerRepository answerRepository;
+    private final ScoreService scoreService;
 
-    public WebAppController(CategoryRepository categoryRepository, QuestionRepository questionRepository, UserRepository userRepository, AnswerRepository answerRepository) {
+    public WebAppController(CategoryRepository categoryRepository,
+                            QuestionRepository questionRepository,
+                            UserRepository userRepository,
+                            AnswerRepository answerRepository,
+                            ScoreService scoreService) {
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
         this.userRepository = userRepository;
         this.answerRepository = answerRepository;
+        this.scoreService = scoreService;
     }
 
     @GetMapping(value = "/")
     public String home(final ModelMap model) {
         model.addAttribute("categories", categoryRepository.findAll());
+        model.addAttribute("topContributors",
+                userRepository.findTop10ByScoreGreaterThanOrderByScoreDesc(0));
         return "home";
     }
 
@@ -58,6 +67,10 @@ public class WebAppController {
             question.setCategory(null);
         }
         question = questionRepository.save(question);
+
+        // +POINTS: asking a question awards +5 to the author
+        scoreService.addPoints(principal.getName(), 5);
+
         model.addAttribute("question", question);
         return "redirect:/questions/" + question.getId();
     }
@@ -89,6 +102,10 @@ public class WebAppController {
             other.setResolving(other.getId() == a.getId());
         }
         answerRepository.saveAll(list);
+
+        // +POINTS: marking correct awards +20 to the answer's author
+        scoreService.addPoints(a.getAuthor(), 20);
+
         return "redirect:/questions/" + qid;
     }
 
@@ -121,10 +138,12 @@ public class WebAppController {
         a.setQuestion(q);
         a.setAuthor(principal.getName());
         a.setContent(form.getContent());
-        a.setCreatedAt(java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
+        a.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
         answerRepository.save(a);
+
+        // +POINTS: posting an answer awards +10 to the answer author
+        scoreService.addPoints(principal.getName(), 10);
+
         return "redirect:/questions/" + id;
     }
 }
-
-

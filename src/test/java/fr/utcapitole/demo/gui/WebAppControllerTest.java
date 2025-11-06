@@ -9,6 +9,7 @@ import fr.utcapitole.demo.repositories.AnswerRepository;
 import fr.utcapitole.demo.repositories.CategoryRepository;
 import fr.utcapitole.demo.repositories.QuestionRepository;
 import fr.utcapitole.demo.repositories.UserRepository;
+import fr.utcapitole.demo.service.ScoreService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,13 +49,14 @@ class WebAppControllerTest {
 
     @Mock
     private Principal principal;
+    @Mock private ScoreService scoreService;
 
 
     private WebAppController controller;
 
     @BeforeEach
     void setUp() {
-        controller = new WebAppController(categoryRepository, questionRepository, userRepository, answerRepository);
+        controller = new WebAppController(categoryRepository, questionRepository, userRepository, answerRepository, scoreService   );
     }
 
     // Tests for "New question" feature

@@ -4,6 +4,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -21,6 +22,8 @@ public class User implements UserDetails {
     private String username;
     private String password;
     private String roles;
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int score = 0; // NEW: track participation points
     private OffsetDateTime birthday;
     private Boolean locked;
     private String email;
@@ -94,4 +97,7 @@ public class User implements UserDetails {
     public void setLocked(boolean locked) {
         this.locked = locked;
     }
+    public int getScore() { return score; }
+    public void setScore(int score) { this.score = score; }
+    public void addScore(int delta) { this.score += delta; }
 }
