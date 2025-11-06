@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security5">
+<body>
+<header th:fragment="header">
+    <nav>
+        <span >
+            Signed in as <span th:text="${#authentication.name}"></span>
+        </span>
+        <form  th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit">Log out</button>
+        </form>
+
+        <span class="spacer"></span>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/questions/}">All Questions</a>
+        <a  th:href="@{/questions/ask}">Ask</a>
+        <a  th:href="@{/questions/author/{a}(a=${#authentication.name})}">My Questions</a>
+    </nav>
+</header>
+</body>
+</html>
