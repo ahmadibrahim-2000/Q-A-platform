@@ -16,30 +16,31 @@
          class="card leaderboard">
     <h2>Top Contributors</h2>
 
-    <!-- header row -->
     <div class="leaderboard-header">
         <span class="name-header">Name</span>
         <span class="score-header">Score</span>
     </div>
 
-    <!-- use plain <ul> instead of <ol> to remove double numbering -->
     <ul>
         <li th:each="u, iter : ${topContributors}">
             <span class="rank" th:text="${iter.index + 1}">1</span>
 
             <span class="name">
                 <span th:text="${u.username}">username</span>
-                <span class="medal" th:if="${iter.index == 0}">🥇</span>
-                <span class="medal" th:if="${iter.index == 1}">🥈</span>
-                <span class="medal" th:if="${iter.index == 2}">🥉</span>
+                <span class="medal" th:if="${iter.index == 0}"></span>
+                <span class="medal" th:if="${iter.index == 1}"></span>
+                <span class="medal" th:if="${iter.index == 2}"></span>
             </span>
 
             <span class="score">
-                <strong th:text="${u.score}">0</strong> pts
-            </span>
+  <strong th:text="${u.score}">0</strong> pts
+  <span class="badge-level" th:text="'Level ' + ${u.level}">Level 1</span>
+</span>
+
         </li>
     </ul>
 </section>
+
 
 
 <a th:href="@{/questions/ask}">Ask question</a>
