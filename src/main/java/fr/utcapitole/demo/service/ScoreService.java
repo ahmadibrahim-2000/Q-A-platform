@@ -17,8 +17,7 @@ public class ScoreService {
     public void addPoints(String username, int points) {
         User u = userRepository.findById(username)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown user: " + username));
-        u.addScore(points); // dirty-checking will persist the change
-        // no explicit save() needed in a @Transactional JPA context, but safe either way:
+        u.addScore(points);
         userRepository.save(u);
     }
 }

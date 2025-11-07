@@ -24,7 +24,7 @@ public class User implements UserDetails {
     private String password;
     private String roles;
     @Column(nullable = false, columnDefinition = "int default 0")
-    private int score = 0; // NEW: track participation points
+    private int score = 0;
     private OffsetDateTime birthday;
     private Boolean locked;
     private String email;
