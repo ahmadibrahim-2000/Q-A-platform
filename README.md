@@ -2,10 +2,7 @@
 
 **Community Q&A Platform**
 ● Developed a comprehensive question-and-answer platform using Java Spring Boot, Thymeleaf, and H2 Database.
-
-● Implemented user authentication with role-based access control (USER, API roles) and password encryption.
 ● Built core features including question creation with category management, answer posting, answer resolution marking, and gamified scoring system.
-● Integrated user profile management with birthday tracking and account locking capabilities.
 ● Developed leaderboard and badge level systems to encourage community engagement.
 ● Executed extensive acceptance testing using Cucumber BDD framework and Selenium WebDriver for end-to-end testing.
 
