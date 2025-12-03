@@ -1,10 +1,10 @@
 # Community Q&A Platform
 
 **Community Q&A Platform**
-● Developed a comprehensive question-and-answer platform using Java Spring Boot, Thymeleaf, and H2 Database.
-● Built core features including question creation with category management, answer posting, answer resolution marking, and gamified scoring system.
-● Developed leaderboard and badge level systems to encourage community engagement.
-● Executed extensive acceptance testing using Cucumber BDD framework and Selenium WebDriver for end-to-end testing.
+- Developed a comprehensive question-and-answer platform using Java Spring Boot, Thymeleaf, and H2 Database.
+- Built core features including question creation with category management, answer posting, answer resolution marking, and gamified scoring system.
+- Developed leaderboard and badge level systems to encourage community engagement.
+- Executed extensive acceptance testing using Cucumber BDD framework and Selenium WebDriver for end-to-end testing.
 
 Ref: ISM (Innovative Software Methods) Course, UT Capitole
 
