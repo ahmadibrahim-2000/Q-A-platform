@@ -10,13 +10,16 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.support.ui.Select;
 
 import java.util.List;
 import java.util.function.Function;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openqa.selenium.support.ui.ExpectedConditions.presenceOfElementLocated;
+import static org.openqa.selenium.support.ui.ExpectedConditions.urlToBe;
 
 public class BasicSteps {
     public static final int DRIVER_WAIT_TIMEOUT_SECONDS = 2;
@@ -113,7 +116,10 @@ public class BasicSteps {
 
     @Then("the user is on URL {string}")
     public void theUserIsOnURL(String url) {
-        assertThat(context.getWebDriver().getCurrentUrl()).isEqualTo(context.buildApplicationUrl(url));
+        String expected = context.buildApplicationUrl(url);
+        new WebDriverWait(context.getWebDriver(), Duration.ofSeconds(DRIVER_WAIT_TIMEOUT_SECONDS))
+                .until(urlToBe(expected));
+        assertThat(context.getWebDriver().getCurrentUrl()).isEqualTo(expected);
     }
 
     @And("the user submits")
